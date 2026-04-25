@@ -1,5 +1,6 @@
 import app from "./app";
 import { logger } from "./lib/logger";
+import { ensureSeedData } from "./lib/seed";
 
 const rawPort = process.env["PORT"];
 
@@ -14,6 +15,10 @@ const port = Number(rawPort);
 if (Number.isNaN(port) || port <= 0) {
   throw new Error(`Invalid PORT value: "${rawPort}"`);
 }
+
+ensureSeedData().catch((err) => {
+  logger.error({ err }, "seed data failed");
+});
 
 app.listen(port, (err) => {
   if (err) {

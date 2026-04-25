@@ -3,20 +3,31 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Local Business Lead Engine + Outreach CRM API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: leads
+    description: Lead management
+  - name: pipeline
+    description: Sales pipeline
+  - name: messages
+    description: Outreach messages
+  - name: followups
+    description: Follow-up scheduling
+  - name: scan
+    description: Lead discovery
+  - name: stats
+    description: Dashboard analytics
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +35,454 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /stats:
+    get:
+      operationId: getStats
+      tags: [stats]
+      summary: Dashboard statistics
+      responses:
+        "200":
+          description: Stats payload
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /leads:
+    get:
+      operationId: listLeads
+      tags: [leads]
+      summary: List leads with filters
+      parameters:
+        - in: query
+          name: city
+          schema: { type: string }
+        - in: query
+          name: stage
+          schema: { type: string }
+        - in: query
+          name: minRating
+          schema: { type: number }
+        - in: query
+          name: minScore
+          schema: { type: number }
+        - in: query
+          name: search
+          schema: { type: string }
+        - in: query
+          name: noWebsite
+          schema: { type: boolean }
+      responses:
+        "200":
+          description: Leads list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Lead"
+    post:
+      operationId: createLead
+      tags: [leads]
+      summary: Create a lead manually
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateLeadRequest"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lead"
+
+  /leads/{id}:
+    get:
+      operationId: getLead
+      tags: [leads]
+      summary: Get a single lead with full detail
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Lead detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LeadDetail"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateLead
+      tags: [leads]
+      summary: Update lead stage / notes / status
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateLeadRequest"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lead"
+    delete:
+      operationId: deleteLead
+      tags: [leads]
+      summary: Delete a lead
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Deleted
+
+  /leads/{id}/messages:
+    post:
+      operationId: sendMessage
+      tags: [messages]
+      summary: Send / log an outreach message
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendMessageRequest"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+
+  /leads/{id}/followups:
+    post:
+      operationId: scheduleFollowup
+      tags: [followups]
+      summary: Schedule a follow-up message
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScheduleFollowupRequest"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Followup"
+
+  /leads/{id}/demo:
+    get:
+      operationId: getLeadDemo
+      tags: [leads]
+      summary: Get auto-generated demo website preview for a lead
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Demo site spec
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DemoSite"
+
+  /pipeline:
+    get:
+      operationId: getPipeline
+      tags: [pipeline]
+      summary: Get leads grouped by pipeline stage
+      responses:
+        "200":
+          description: Pipeline view
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PipelineColumn"
+
+  /scan:
+    post:
+      operationId: scanCity
+      tags: [scan]
+      summary: Run a discovery scan for a city. Uses Google Places when GOOGLE_PLACES_API_KEY is set, otherwise generates realistic demo leads.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScanRequest"
+      responses:
+        "200":
+          description: Scan result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScanResult"
+
+  /followups/run:
+    post:
+      operationId: runFollowups
+      tags: [followups]
+      summary: Process all due follow-ups (sends messages, marks sent)
+      responses:
+        "200":
+          description: Run result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RunFollowupsResult"
+
 components:
   schemas:
     HealthStatus:
       type: object
       properties:
-        status:
-          type: string
-      required:
-        - status
+        status: { type: string }
+      required: [status]
 
+    Lead:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        category: { type: string, nullable: true }
+        address: { type: string, nullable: true }
+        phone: { type: string, nullable: true }
+        rating: { type: number, nullable: true }
+        reviews: { type: integer, nullable: true }
+        website: { type: string, nullable: true }
+        city: { type: string, nullable: true }
+        country: { type: string, nullable: true }
+        latitude: { type: number, nullable: true }
+        longitude: { type: number, nullable: true }
+        score: { type: number }
+        stage: { type: string }
+        status: { type: string }
+        notes: { type: string, nullable: true }
+        contacted: { type: boolean }
+        lastContactedAt: { type: string, format: date-time, nullable: true }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+      required:
+        - id
+        - name
+        - score
+        - stage
+        - status
+        - contacted
+        - createdAt
+        - updatedAt
+
+    LeadDetail:
+      allOf:
+        - $ref: "#/components/schemas/Lead"
+        - type: object
+          properties:
+            messages:
+              type: array
+              items:
+                $ref: "#/components/schemas/Message"
+            followups:
+              type: array
+              items:
+                $ref: "#/components/schemas/Followup"
+          required: [messages, followups]
+
+    CreateLeadRequest:
+      type: object
+      properties:
+        name: { type: string }
+        category: { type: string, nullable: true }
+        address: { type: string, nullable: true }
+        phone: { type: string, nullable: true }
+        rating: { type: number, nullable: true }
+        reviews: { type: integer, nullable: true }
+        website: { type: string, nullable: true }
+        city: { type: string, nullable: true }
+        country: { type: string, nullable: true }
+      required: [name]
+
+    UpdateLeadRequest:
+      type: object
+      properties:
+        stage: { type: string }
+        status: { type: string }
+        notes: { type: string, nullable: true }
+        contacted: { type: boolean }
+
+    Message:
+      type: object
+      properties:
+        id: { type: integer }
+        leadId: { type: integer }
+        message: { type: string }
+        direction: { type: string }
+        channel: { type: string }
+        sentAt: { type: string, format: date-time }
+      required: [id, leadId, message, direction, channel, sentAt]
+
+    SendMessageRequest:
+      type: object
+      properties:
+        message: { type: string }
+        direction: { type: string }
+        channel: { type: string }
+      required: [message]
+
+    Followup:
+      type: object
+      properties:
+        id: { type: integer }
+        leadId: { type: integer }
+        scheduledAt: { type: string, format: date-time }
+        message: { type: string, nullable: true }
+        sent: { type: boolean }
+        sentAt: { type: string, format: date-time, nullable: true }
+      required: [id, leadId, scheduledAt, sent]
+
+    ScheduleFollowupRequest:
+      type: object
+      properties:
+        scheduledAt: { type: string, format: date-time }
+        message: { type: string, nullable: true }
+        daysFromNow: { type: integer, nullable: true }
+      required: []
+
+    PipelineColumn:
+      type: object
+      properties:
+        stage: { type: string }
+        label: { type: string }
+        count: { type: integer }
+        leads:
+          type: array
+          items:
+            $ref: "#/components/schemas/Lead"
+      required: [stage, label, count, leads]
+
+    DashboardStats:
+      type: object
+      properties:
+        totalLeads: { type: integer }
+        contactedLeads: { type: integer }
+        repliedLeads: { type: integer }
+        closedLeads: { type: integer }
+        avgScore: { type: number }
+        leadsByStage:
+          type: array
+          items:
+            type: object
+            properties:
+              stage: { type: string }
+              count: { type: integer }
+            required: [stage, count]
+        leadsByCity:
+          type: array
+          items:
+            type: object
+            properties:
+              city: { type: string }
+              count: { type: integer }
+            required: [city, count]
+        recentLeads:
+          type: array
+          items:
+            $ref: "#/components/schemas/Lead"
+        upcomingFollowups:
+          type: array
+          items:
+            $ref: "#/components/schemas/Followup"
+      required:
+        - totalLeads
+        - contactedLeads
+        - repliedLeads
+        - closedLeads
+        - avgScore
+        - leadsByStage
+        - leadsByCity
+        - recentLeads
+        - upcomingFollowups
+
+    ScanRequest:
+      type: object
+      properties:
+        city: { type: string }
+        country: { type: string, nullable: true }
+        category: { type: string, nullable: true }
+        count: { type: integer, nullable: true }
+      required: [city]
+
+    ScanResult:
+      type: object
+      properties:
+        scanned: { type: integer }
+        saved: { type: integer }
+        skipped: { type: integer }
+        leads:
+          type: array
+          items:
+            $ref: "#/components/schemas/Lead"
+        source: { type: string }
+      required: [scanned, saved, skipped, leads, source]
+
+    RunFollowupsResult:
+      type: object
+      properties:
+        processed: { type: integer }
+        sent: { type: integer }
+      required: [processed, sent]
+
+    DemoSite:
+      type: object
+      properties:
+        leadId: { type: integer }
+        businessName: { type: string }
+        tagline: { type: string }
+        heroDescription: { type: string }
+        about: { type: string }
+        services:
+          type: array
+          items: { type: string }
+        rating: { type: number, nullable: true }
+        reviews: { type: integer, nullable: true }
+        phone: { type: string, nullable: true }
+        address: { type: string, nullable: true }
+        city: { type: string, nullable: true }
+        mapEmbedUrl: { type: string, nullable: true }
+        outreachMessage: { type: string }
+      required: [leadId, businessName, tagline, heroDescription, about, services, outreachMessage]
