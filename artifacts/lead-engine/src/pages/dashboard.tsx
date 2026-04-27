@@ -6,9 +6,11 @@ import { Users, CheckCircle, MessageSquare, AlertCircle, TrendingUp } from "luci
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "wouter";
 import { Badge } from "@/components/ui/badge";
+import { useDemoMode } from "@/hooks/use-demo-mode";
 
 export default function Dashboard() {
-  const { data: stats, isLoading } = useGetStats();
+  const { showDemo } = useDemoMode();
+  const { data: stats, isLoading } = useGetStats({ excludeDemo: !showDemo });
 
   return (
     <AppLayout title="Dashboard">
@@ -67,7 +69,7 @@ export default function Dashboard() {
                       contentStyle={{ backgroundColor: 'hsl(var(--card))', borderColor: 'hsl(var(--border))' }}
                     />
                     <Bar dataKey="count" radius={[4, 4, 0, 0]}>
-                      {stats?.leadsByStage.map((entry, index) => (
+                      {stats?.leadsByStage?.map((entry, index) => (
                         <Cell key={`cell-${index}`} fill="hsl(var(--primary))" />
                       ))}
                     </Bar>
@@ -91,7 +93,7 @@ export default function Dashboard() {
                 </div>
               ) : (
                 <div className="space-y-4">
-                  {stats?.recentLeads.slice(0, 5).map((lead) => (
+                  {stats?.recentLeads?.slice(0, 5).map((lead) => (
                     <Link key={lead.id} href={`/leads/${lead.id}`}>
                       <div className="flex items-center justify-between p-3 border rounded-lg hover:bg-muted/50 transition-colors cursor-pointer">
                         <div>
@@ -112,7 +114,7 @@ export default function Dashboard() {
                       </div>
                     </Link>
                   ))}
-                  {stats?.recentLeads.length === 0 && (
+                  {stats?.recentLeads?.length === 0 && (
                     <p className="text-sm text-muted-foreground text-center py-4">No recent leads found.</p>
                   )}
                 </div>

@@ -22,6 +22,7 @@ export interface Lead {
   country?: string | null;
   latitude?: number | null;
   longitude?: number | null;
+  mapUrl?: string | null;
   score: number;
   stage: string;
   status: string;
@@ -115,11 +116,39 @@ export interface DashboardStats {
   upcomingFollowups: Followup[];
 }
 
+export interface Scan {
+  id: number;
+  city: string;
+  country?: string | null;
+  category?: string | null;
+  source: string;
+  foundCount: number;
+  savedCount: number;
+  createdAt: string;
+}
+
+export type ScanDetail = Scan & {
+  leads: Lead[];
+};
+
+export type ScanRequestSource =
+  | (typeof ScanRequestSource)[keyof typeof ScanRequestSource]
+  | null;
+
+export const ScanRequestSource = {
+  google_api: "google_api",
+  google_scraper: "google_scraper",
+  bing_scraper: "bing_scraper",
+  osm: "osm",
+  demo: "demo",
+} as const;
+
 export interface ScanRequest {
   city: string;
   country?: string | null;
   category?: string | null;
   count?: number | null;
+  source?: ScanRequestSource;
 }
 
 export interface ScanResult {
@@ -151,11 +180,29 @@ export interface DemoSite {
   outreachMessage: string;
 }
 
-export type ListLeadsParams = {
+export interface ListLeadsParams {
   city?: string;
   stage?: string;
   minRating?: number;
   minScore?: number;
   search?: string;
   noWebsite?: boolean;
+  source?: "google_api" | "google_scraper" | "bing_scraper" | "osm" | "demo";
+  excludeDemo?: boolean;
+  sortBy?: "name" | "score" | "rating" | "website" | "createdAt";
+  order?: "asc" | "desc";
+};
+
+export type ListScansParams = {
+  excludeDemo?: boolean;
+};
+
+export type GetStatsParams = {
+  source?: string;
+  excludeDemo?: boolean;
+};
+
+export type GetPipelineParams = {
+  source?: string;
+  excludeDemo?: boolean;
 };

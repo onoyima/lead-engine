@@ -20,11 +20,13 @@ import {
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
+import { useDemoMode } from "@/hooks/use-demo-mode";
 
 const STAGES = ["new", "contacted", "replied", "interested", "closed", "lost"];
 
 export default function Pipeline() {
-  const { data: pipeline, isLoading } = useGetPipeline();
+  const { showDemo } = useDemoMode();
+  const { data: pipeline, isLoading } = useGetPipeline({ excludeDemo: !showDemo });
   const updateLead = useUpdateLead();
   const qc = useQueryClient();
   const { toast } = useToast();

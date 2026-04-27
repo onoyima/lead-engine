@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { db, leadsTable } from "@workspace/db";
-import { desc } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { serializeLead } from "../lib/serializers";
 
 const STAGES: Array<{ stage: string; label: string }> = [
@@ -14,10 +14,17 @@ const STAGES: Array<{ stage: string; label: string }> = [
 
 const router: IRouter = Router();
 
-router.get("/pipeline", async (_req, res) => {
+router.get("/pipeline", async (req, res) => {
+  const { source, excludeDemo } = req.query as { source?: string; excludeDemo?: string };
+  const conditions = [];
+  if (source) conditions.push(eq(leadsTable.source, source));
+  if (excludeDemo === "true") conditions.push(sql`${leadsTable.source} != 'demo'`);
+  const condition = conditions.length > 0 ? and(...conditions) : undefined;
+
   const rows = await db
     .select()
     .from(leadsTable)
+    .where(condition)
     .orderBy(desc(leadsTable.score));
   const buckets = new Map<string, ReturnType<typeof serializeLead>[]>();
   for (const s of STAGES) buckets.set(s.stage, []);

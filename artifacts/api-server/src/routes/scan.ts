@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { db, leadsTable } from "@workspace/db";
+import { db, leadsTable, scansTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import { ScanCityBody } from "@workspace/api-zod";
 import { discoverPlaces } from "../lib/places";
@@ -14,7 +14,7 @@ router.post("/scan", async (req, res) => {
     res.status(400).json({ error: "Invalid body", details: parsed.error.issues });
     return;
   }
-  const { city, country, category, count } = parsed.data;
+  const { city, country, category, count, source: requestedSource } = parsed.data;
   const target = Math.min(Math.max(count ?? 20, 1), 60);
 
   const { places, source } = await discoverPlaces({
@@ -22,7 +22,22 @@ router.post("/scan", async (req, res) => {
     country: country ?? null,
     category: category ?? null,
     count: target,
+    source: (requestedSource as "google_api" | "google_scraper" | "osm" | "demo") ?? "google_api",
   });
+
+  const [scanRecord] = await db
+    .insert(scansTable)
+    .values({
+      city,
+      country: country ?? null,
+      category: category ?? null,
+      source: source,
+      foundCount: places.length,
+      savedCount: 0, // Will update after loop
+    })
+    .$returningId();
+
+  const scanId = scanRecord.id;
 
   let saved = 0;
   let skipped = 0;
@@ -46,9 +61,10 @@ router.post("/scan", async (req, res) => {
       website: realSite ? p.website : null,
       phone: p.phone,
     });
-    const [created] = await db
+    const ids = await db
       .insert(leadsTable)
       .values({
+        scanId,
         name: p.name,
         category: p.category ?? null,
         address: p.address ?? null,
@@ -60,17 +76,29 @@ router.post("/scan", async (req, res) => {
         country: p.country ?? country ?? null,
         latitude: p.latitude ?? null,
         longitude: p.longitude ?? null,
+        mapUrl: p.mapUrl ?? null,
         placeId: p.placeId ?? null,
         score,
         stage: "new",
         status: "active",
+        source: source,
         contacted: false,
       })
-      .returning();
+      .$returningId();
+    const [created] = ids[0]?.id
+      ? await db.select().from(leadsTable).where(eq(leadsTable.id, ids[0].id))
+      : [];
     if (created) {
       saved += 1;
       savedLeads.push(serializeLead(created));
     }
+  }
+
+  if (saved > 0) {
+    await db
+      .update(scansTable)
+      .set({ savedCount: saved })
+      .where(eq(scansTable.id, scanId));
   }
 
   res.json({

@@ -6,19 +6,26 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Search, Download, Plus, Radar, Globe } from "lucide-react";
+import { Search, Download, Plus, Radar, Globe, Phone, ArrowUpDown } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useDemoMode } from "@/hooks/use-demo-mode";
 
 export default function Leads() {
   const [search, setSearch] = useState("");
   const [stage, setStage] = useState<string>("all");
   const [noWebsite, setNoWebsite] = useState<string>("all");
+  const [sortBy, setSortBy] = useState<"name" | "score" | "rating" | "website" | "createdAt">("score");
+  const [order, setOrder] = useState<"asc" | "desc">("desc");
 
+  const { showDemo } = useDemoMode();
   const { data: leads, isLoading } = useListLeads({
     search: search || undefined,
     stage: stage !== "all" ? stage : undefined,
     noWebsite: noWebsite === "true" ? true : noWebsite === "false" ? false : undefined,
+    excludeDemo: !showDemo,
+    sortBy,
+    order,
   });
 
   const exportCsv = () => {
@@ -49,7 +56,7 @@ export default function Leads() {
       <div className="space-y-4">
         {/* Actions & Filters */}
         <div className="flex flex-col md:flex-row justify-between gap-4">
-          <div className="flex items-center gap-2 flex-1">
+          <div className="flex flex-wrap items-center gap-2 flex-1">
             <div className="relative w-full max-w-sm">
               <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
               <Input
@@ -60,7 +67,7 @@ export default function Leads() {
               />
             </div>
             <Select value={stage} onValueChange={setStage}>
-              <SelectTrigger className="w-[140px]">
+              <SelectTrigger className="w-[130px]">
                 <SelectValue placeholder="Stage" />
               </SelectTrigger>
               <SelectContent>
@@ -74,8 +81,8 @@ export default function Leads() {
               </SelectContent>
             </Select>
             <Select value={noWebsite} onValueChange={setNoWebsite}>
-              <SelectTrigger className="w-[140px]">
-                <SelectValue placeholder="Website" />
+              <SelectTrigger className="w-[130px]">
+                <SelectValue placeholder="Website Filter" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Any Website</SelectItem>
@@ -83,6 +90,28 @@ export default function Leads() {
                 <SelectItem value="false">Has Website</SelectItem>
               </SelectContent>
             </Select>
+            <div className="flex items-center gap-1 bg-muted/50 p-1 rounded-md">
+              <Select value={sortBy} onValueChange={(v: any) => setSortBy(v)}>
+                <SelectTrigger className="w-[120px] h-8 text-xs border-none bg-transparent focus:ring-0">
+                  <SelectValue placeholder="Sort By" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="score">Score</SelectItem>
+                  <SelectItem value="website">Website</SelectItem>
+                  <SelectItem value="name">Name</SelectItem>
+                  <SelectItem value="rating">Rating</SelectItem>
+                  <SelectItem value="createdAt">Date Added</SelectItem>
+                </SelectContent>
+              </Select>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-7 w-7"
+                onClick={() => setOrder(order === "asc" ? "desc" : "asc")}
+              >
+                <ArrowUpDown className="h-3 w-3" />
+              </Button>
+            </div>
           </div>
           <div className="flex items-center gap-2">
             <Button variant="outline" onClick={exportCsv} disabled={!leads || leads.length === 0}>
@@ -106,6 +135,7 @@ export default function Leads() {
                 <TableHead>Business</TableHead>
                 <TableHead>City</TableHead>
                 <TableHead>Rating</TableHead>
+                <TableHead>Phone</TableHead>
                 <TableHead>Website</TableHead>
                 <TableHead className="text-right">Score</TableHead>
                 <TableHead>Stage</TableHead>
@@ -149,6 +179,17 @@ export default function Leads() {
                           <span className="flex items-center gap-1">
                             {lead.rating} <span className="text-xs text-muted-foreground">({lead.reviews})</span>
                           </span>
+                        ) : (
+                          <span className="text-muted-foreground">-</span>
+                        )}
+                      </Link>
+                    </TableCell>
+                    <TableCell>
+                      <Link href={`/leads/${lead.id}`} className="block">
+                        {lead.phone ? (
+                          <div className="flex items-center text-muted-foreground text-xs">
+                            <Phone className="h-3 w-3 mr-1" /> {lead.phone}
+                          </div>
                         ) : (
                           <span className="text-muted-foreground">-</span>
                         )}

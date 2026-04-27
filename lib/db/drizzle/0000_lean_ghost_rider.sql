@@ -1,0 +1,59 @@
+CREATE TABLE `leads` (
+	`id` serial AUTO_INCREMENT NOT NULL,
+	`name` varchar(255) NOT NULL,
+	`category` varchar(128),
+	`address` varchar(512),
+	`phone` varchar(64),
+	`rating` double,
+	`reviews` int,
+	`website` varchar(512),
+	`city` varchar(128),
+	`country` varchar(128),
+	`latitude` double,
+	`longitude` double,
+	`place_id` varchar(128),
+	`score` double NOT NULL DEFAULT 0,
+	`stage` varchar(32) NOT NULL DEFAULT 'new',
+	`status` varchar(32) NOT NULL DEFAULT 'active',
+	`notes` text,
+	`contacted` boolean NOT NULL DEFAULT false,
+	`last_contacted_at` timestamp,
+	`created_at` timestamp NOT NULL DEFAULT (now()),
+	`updated_at` timestamp NOT NULL DEFAULT (now()) ON UPDATE CURRENT_TIMESTAMP,
+	CONSTRAINT `leads_id` PRIMARY KEY(`id`)
+);
+--> statement-breakpoint
+CREATE TABLE `messages` (
+	`id` serial AUTO_INCREMENT NOT NULL,
+	`lead_id` int NOT NULL,
+	`message` text NOT NULL,
+	`direction` varchar(16) NOT NULL DEFAULT 'outbound',
+	`channel` varchar(16) NOT NULL DEFAULT 'whatsapp',
+	`sent_at` timestamp NOT NULL DEFAULT (now()),
+	CONSTRAINT `messages_id` PRIMARY KEY(`id`)
+);
+--> statement-breakpoint
+CREATE TABLE `followups` (
+	`id` serial AUTO_INCREMENT NOT NULL,
+	`lead_id` int NOT NULL,
+	`scheduled_at` timestamp NOT NULL,
+	`message` text,
+	`channel` varchar(16) NOT NULL DEFAULT 'whatsapp',
+	`sent` boolean NOT NULL DEFAULT false,
+	`sent_at` timestamp,
+	`created_at` timestamp NOT NULL DEFAULT (now()),
+	CONSTRAINT `followups_id` PRIMARY KEY(`id`)
+);
+--> statement-breakpoint
+CREATE TABLE `pipeline_history` (
+	`id` serial AUTO_INCREMENT NOT NULL,
+	`lead_id` int NOT NULL,
+	`stage` varchar(32) NOT NULL,
+	`notes` text,
+	`updated_at` timestamp NOT NULL DEFAULT (now()) ON UPDATE CURRENT_TIMESTAMP,
+	CONSTRAINT `pipeline_history_id` PRIMARY KEY(`id`)
+);
+--> statement-breakpoint
+ALTER TABLE `messages` ADD CONSTRAINT `messages_lead_id_leads_id_fk` FOREIGN KEY (`lead_id`) REFERENCES `leads`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE `followups` ADD CONSTRAINT `followups_lead_id_leads_id_fk` FOREIGN KEY (`lead_id`) REFERENCES `leads`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE `pipeline_history` ADD CONSTRAINT `pipeline_history_lead_id_leads_id_fk` FOREIGN KEY (`lead_id`) REFERENCES `leads`(`id`) ON DELETE cascade ON UPDATE no action;

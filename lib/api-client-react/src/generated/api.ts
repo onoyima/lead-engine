@@ -21,13 +21,18 @@ import type {
   DashboardStats,
   DemoSite,
   Followup,
+  GetPipelineParams,
+  GetStatsParams,
   HealthStatus,
   Lead,
   LeadDetail,
   ListLeadsParams,
+  ListScansParams,
   Message,
   PipelineColumn,
   RunFollowupsResult,
+  Scan,
+  ScanDetail,
   ScanRequest,
   ScanResult,
   ScheduleFollowupRequest,
@@ -122,37 +127,53 @@ export function useHealthCheck<
 /**
  * @summary Dashboard statistics
  */
-export const getGetStatsUrl = () => {
-  return `/api/stats`;
+export const getGetStatsUrl = (params?: GetStatsParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/stats?${stringifiedParams}`
+    : `/api/stats`;
 };
 
 export const getStats = async (
+  params?: GetStatsParams,
   options?: RequestInit,
 ): Promise<DashboardStats> => {
-  return customFetch<DashboardStats>(getGetStatsUrl(), {
+  return customFetch<DashboardStats>(getGetStatsUrl(params), {
     ...options,
     method: "GET",
   });
 };
 
-export const getGetStatsQueryKey = () => {
-  return [`/api/stats`] as const;
+export const getGetStatsQueryKey = (params?: GetStatsParams) => {
+  return [`/api/stats`, ...(params ? [params] : [])] as const;
 };
 
 export const getGetStatsQueryOptions = <
   TData = Awaited<ReturnType<typeof getStats>>,
   TError = ErrorType<unknown>,
->(options?: {
-  query?: UseQueryOptions<Awaited<ReturnType<typeof getStats>>, TError, TData>;
-  request?: SecondParameter<typeof customFetch>;
-}) => {
+>(
+  params?: GetStatsParams,
+  options?: {
+    query?: UseQueryOptions<Awaited<ReturnType<typeof getStats>>, TError, TData>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
   const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getGetStatsQueryKey();
+  const queryKey = queryOptions?.queryKey ?? getGetStatsQueryKey(params);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof getStats>>> = ({
     signal,
-  }) => getStats({ signal, ...requestOptions });
+  }) => getStats(params, { signal, ...requestOptions });
 
   return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
     Awaited<ReturnType<typeof getStats>>,
@@ -173,11 +194,14 @@ export type GetStatsQueryError = ErrorType<unknown>;
 export function useGetStats<
   TData = Awaited<ReturnType<typeof getStats>>,
   TError = ErrorType<unknown>,
->(options?: {
-  query?: UseQueryOptions<Awaited<ReturnType<typeof getStats>>, TError, TData>;
-  request?: SecondParameter<typeof customFetch>;
-}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-  const queryOptions = getGetStatsQueryOptions(options);
+>(
+  params?: GetStatsParams,
+  options?: {
+    query?: UseQueryOptions<Awaited<ReturnType<typeof getStats>>, TError, TData>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetStatsQueryOptions(params, options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;
@@ -1116,3 +1140,172 @@ export const useRunFollowups = <
 > => {
   return useMutation(getRunFollowupsMutationOptions(options));
 };
+
+/**
+ * @summary Get scan history
+ */
+export const getListScansUrl = (params?: ListScansParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/scans?${stringifiedParams}`
+    : `/api/scans`;
+};
+
+export const listScans = async (
+  params?: ListScansParams,
+  options?: RequestInit,
+): Promise<Scan[]> => {
+  return customFetch<Scan[]>(getListScansUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListScansQueryKey = (params?: ListScansParams) => {
+  return [`/api/scans`, ...(params ? [params] : [])] as const;
+};
+
+export const getListScansQueryOptions = <
+  TData = Awaited<ReturnType<typeof listScans>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListScansParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listScans>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListScansQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listScans>>> = ({
+    signal,
+  }) => listScans(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listScans>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListScansQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listScans>>
+>;
+export type ListScansQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get scan history
+ */
+export function useListScans<
+  TData = Awaited<ReturnType<typeof listScans>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListScansParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listScans>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListScansQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get scan details and results
+ */
+export const getGetScanUrl = (id: number) => {
+  return `/api/scans/${id}`;
+};
+
+export const getScan = async (
+  id: number,
+  options?: RequestInit,
+): Promise<ScanDetail> => {
+  return customFetch<ScanDetail>(getGetScanUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetScanQueryKey = (id: number) => {
+  return [`/api/scans/${id}`] as const;
+};
+
+export const getGetScanQueryOptions = <
+  TData = Awaited<ReturnType<typeof getScan>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<Awaited<ReturnType<typeof getScan>>, TError, TData>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetScanQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getScan>>> = ({
+    signal,
+  }) => getScan(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getScan>>, TError, TData> & {
+    queryKey: QueryKey;
+  };
+};
+
+export type GetScanQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getScan>>
+>;
+export type GetScanQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get scan details and results
+ */
+export function useGetScan<
+  TData = Awaited<ReturnType<typeof getScan>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<Awaited<ReturnType<typeof getScan>>, TError, TData>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetScanQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}

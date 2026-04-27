@@ -2,6 +2,9 @@ import { Link, useLocation } from "wouter";
 import { Radar, Users, LayoutDashboard, Globe, Clock, Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
+import { useDemoMode } from "@/hooks/use-demo-mode";
 
 interface AppLayoutProps {
   children: React.ReactNode;
@@ -10,12 +13,14 @@ interface AppLayoutProps {
 
 export function AppLayout({ children, title = "Lead Engine" }: AppLayoutProps) {
   const [location] = useLocation();
+  const { showDemo, toggle } = useDemoMode();
 
   const navItems = [
     { href: "/", label: "Dashboard", icon: LayoutDashboard },
     { href: "/leads", label: "Leads", icon: Users },
     { href: "/pipeline", label: "Pipeline", icon: Globe },
     { href: "/scan", label: "Run Scan", icon: Radar },
+    { href: "/scans", label: "Scan History", icon: Globe },
     { href: "/followups", label: "Follow-ups", icon: Clock },
   ];
 
@@ -79,6 +84,17 @@ export function AppLayout({ children, title = "Lead Engine" }: AppLayoutProps) {
             <h1 className="text-xl font-semibold">{title}</h1>
           </div>
           <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2 mr-4 bg-muted/30 px-3 py-1.5 rounded-full border border-border/50">
+              <Label htmlFor="demo-mode" className="text-xs font-medium text-muted-foreground cursor-pointer">
+                Demo Data
+              </Label>
+              <Switch
+                id="demo-mode"
+                checked={showDemo}
+                onCheckedChange={toggle}
+                className="scale-75"
+              />
+            </div>
             <Link href="/scan">
               <Button size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90">
                 <Radar className="h-4 w-4 mr-2" />

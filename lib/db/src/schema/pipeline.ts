@@ -1,22 +1,21 @@
 import {
-  pgTable,
+  mysqlTable,
   serial,
+  int,
   text,
-  integer,
+  varchar,
   timestamp,
-} from "drizzle-orm/pg-core";
+} from "drizzle-orm/mysql-core";
 import { leadsTable } from "./leads";
 
-export const pipelineTable = pgTable("pipeline_history", {
+export const pipelineTable = mysqlTable("pipeline_history", {
   id: serial("id").primaryKey(),
-  leadId: integer("lead_id")
+  leadId: int("lead_id")
     .notNull()
     .references(() => leadsTable.id, { onDelete: "cascade" }),
-  stage: text("stage").notNull(),
+  stage: varchar("stage", { length: 32 }).notNull(),
   notes: text("notes"),
-  updatedAt: timestamp("updated_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow().onUpdateNow(),
 });
 
 export type PipelineEntry = typeof pipelineTable.$inferSelect;

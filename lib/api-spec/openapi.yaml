@@ -41,6 +41,13 @@ paths:
       operationId: getStats
       tags: [stats]
       summary: Dashboard statistics
+      parameters:
+        - in: query
+          name: source
+          schema: { type: string, enum: ["google_api", "google_scraper", "osm", "demo"] }
+        - in: query
+          name: excludeDemo
+          schema: { type: boolean }
       responses:
         "200":
           description: Stats payload
@@ -72,6 +79,12 @@ paths:
           schema: { type: string }
         - in: query
           name: noWebsite
+          schema: { type: boolean }
+        - in: query
+          name: source
+          schema: { type: string, enum: ["google_api", "google_scraper", "osm", "demo"] }
+        - in: query
+          name: excludeDemo
           schema: { type: boolean }
       responses:
         "200":
@@ -225,6 +238,13 @@ paths:
       operationId: getPipeline
       tags: [pipeline]
       summary: Get leads grouped by pipeline stage
+      parameters:
+        - in: query
+          name: source
+          schema: { type: string, enum: ["google_api", "google_scraper", "osm", "demo"] }
+        - in: query
+          name: excludeDemo
+          schema: { type: boolean }
       responses:
         "200":
           description: Pipeline view
@@ -253,6 +273,45 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ScanResult"
+
+  /scans:
+    get:
+      operationId: listScans
+      tags: [scan]
+      summary: Get scan history
+      parameters:
+        - in: query
+          name: excludeDemo
+          schema: { type: boolean }
+      responses:
+        "200":
+          description: List of scans
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Scan"
+
+  /scans/{id}:
+    get:
+      operationId: getScan
+      tags: [scan]
+      summary: Get scan details and results
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Scan details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScanDetail"
+        "404":
+          description: Not found
 
   /followups/run:
     post:
@@ -290,6 +349,7 @@ components:
         country: { type: string, nullable: true }
         latitude: { type: number, nullable: true }
         longitude: { type: number, nullable: true }
+        mapUrl: { type: string, nullable: true }
         score: { type: number }
         stage: { type: string }
         status: { type: string }
@@ -445,6 +505,10 @@ components:
         country: { type: string, nullable: true }
         category: { type: string, nullable: true }
         count: { type: integer, nullable: true }
+        source: 
+          type: string
+          enum: ["google_api", "google_scraper", "osm", "demo"]
+          nullable: true
       required: [city]
 
     ScanResult:
@@ -459,6 +523,30 @@ components:
             $ref: "#/components/schemas/Lead"
         source: { type: string }
       required: [scanned, saved, skipped, leads, source]
+
+    Scan:
+      type: object
+      properties:
+        id: { type: integer }
+        city: { type: string }
+        country: { type: string, nullable: true }
+        category: { type: string, nullable: true }
+        source: { type: string }
+        foundCount: { type: integer }
+        savedCount: { type: integer }
+        createdAt: { type: string, format: date-time }
+      required: [id, city, source, foundCount, savedCount, createdAt]
+
+    ScanDetail:
+      allOf:
+        - $ref: "#/components/schemas/Scan"
+        - type: object
+          properties:
+            leads:
+              type: array
+              items:
+                $ref: "#/components/schemas/Lead"
+          required: [leads]
 
     RunFollowupsResult:
       type: object

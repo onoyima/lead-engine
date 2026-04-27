@@ -1,23 +1,22 @@
 import {
-  pgTable,
+  mysqlTable,
   serial,
+  int,
   text,
-  integer,
+  varchar,
   timestamp,
-} from "drizzle-orm/pg-core";
+} from "drizzle-orm/mysql-core";
 import { leadsTable } from "./leads";
 
-export const messagesTable = pgTable("messages", {
+export const messagesTable = mysqlTable("messages", {
   id: serial("id").primaryKey(),
-  leadId: integer("lead_id")
+  leadId: int("lead_id")
     .notNull()
     .references(() => leadsTable.id, { onDelete: "cascade" }),
   message: text("message").notNull(),
-  direction: text("direction").notNull().default("outbound"),
-  channel: text("channel").notNull().default("whatsapp"),
-  sentAt: timestamp("sent_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
+  direction: varchar("direction", { length: 16 }).notNull().default("outbound"),
+  channel: varchar("channel", { length: 16 }).notNull().default("whatsapp"),
+  sentAt: timestamp("sent_at").notNull().defaultNow(),
 });
 
 export type Message = typeof messagesTable.$inferSelect;

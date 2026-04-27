@@ -17,6 +17,11 @@ export const HealthCheckResponse = zod.object({
 /**
  * @summary Dashboard statistics
  */
+export const GetStatsQueryParams = zod.object({
+  source: zod.enum(["google_api", "google_scraper", "osm", "demo"]).optional(),
+  excludeDemo: zod.coerce.boolean().optional(),
+});
+
 export const GetStatsResponse = zod.object({
   totalLeads: zod.number(),
   contactedLeads: zod.number(),
@@ -49,6 +54,7 @@ export const GetStatsResponse = zod.object({
       country: zod.string().nullish(),
       latitude: zod.number().nullish(),
       longitude: zod.number().nullish(),
+      mapUrl: zod.string().nullish(),
       score: zod.number(),
       stage: zod.string(),
       status: zod.string(),
@@ -81,6 +87,10 @@ export const ListLeadsQueryParams = zod.object({
   minScore: zod.coerce.number().optional(),
   search: zod.coerce.string().optional(),
   noWebsite: zod.coerce.boolean().optional(),
+  source: zod.enum(["google_api", "google_scraper", "osm", "demo"]).optional(),
+  excludeDemo: zod.coerce.boolean().optional(),
+  sortBy: zod.enum(["name", "score", "rating", "website", "createdAt"]).optional(),
+  order: zod.enum(["asc", "desc"]).optional(),
 });
 
 export const ListLeadsResponseItem = zod.object({
@@ -143,6 +153,7 @@ export const GetLeadResponse = zod
     country: zod.string().nullish(),
     latitude: zod.number().nullish(),
     longitude: zod.number().nullish(),
+    mapUrl: zod.string().nullish(),
     score: zod.number(),
     stage: zod.string(),
     status: zod.string(),
@@ -273,6 +284,11 @@ export const GetLeadDemoResponse = zod.object({
 /**
  * @summary Get leads grouped by pipeline stage
  */
+export const GetPipelineQueryParams = zod.object({
+  source: zod.enum(["google_api", "google_scraper", "osm", "demo"]).optional(),
+  excludeDemo: zod.coerce.boolean().optional(),
+});
+
 export const GetPipelineResponseItem = zod.object({
   stage: zod.string(),
   label: zod.string(),
@@ -312,6 +328,7 @@ export const ScanCityBody = zod.object({
   country: zod.string().nullish(),
   category: zod.string().nullish(),
   count: zod.number().nullish(),
+  source: zod.enum(["google_api", "google_scraper", "bing_scraper", "osm", "demo"]).nullish(),
 });
 
 export const ScanCityResponse = zod.object({

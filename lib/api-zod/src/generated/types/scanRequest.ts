@@ -5,10 +5,12 @@
  * Local Business Lead Engine + Outreach CRM API
  * OpenAPI spec version: 0.1.0
  */
+import type { ScanRequestSource } from "./scanRequestSource";
 
 export interface ScanRequest {
   city: string;
   country?: string | null;
   category?: string | null;
   count?: number | null;
+  source?: ScanRequestSource;
 }

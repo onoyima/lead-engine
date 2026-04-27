@@ -20,6 +20,7 @@ export * from "./message";
 export * from "./pipelineColumn";
 export * from "./runFollowupsResult";
 export * from "./scanRequest";
+export * from "./scanRequestSource";
 export * from "./scanResult";
 export * from "./scheduleFollowupRequest";
 export * from "./sendMessageRequest";

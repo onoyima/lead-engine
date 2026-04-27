@@ -12,6 +12,7 @@ import Pipeline from "@/pages/pipeline";
 import Scan from "@/pages/scan";
 import DemoPreview from "@/pages/demo-preview";
 import Followups from "@/pages/followups";
+import Scans from "@/pages/scans";
 
 const queryClient = new QueryClient();
 
@@ -25,6 +26,7 @@ function Router() {
       <Route path="/scan" component={Scan} />
       <Route path="/demo/:id" component={DemoPreview} />
       <Route path="/followups" component={Followups} />
+      <Route path="/scans" component={Scans} />
       <Route component={NotFound} />
     </Switch>
   );
