@@ -6,19 +6,28 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./clearScans200";
 export * from "./createLeadRequest";
 export * from "./dashboardStats";
 export * from "./dashboardStatsLeadsByCityItem";
 export * from "./dashboardStatsLeadsByStageItem";
 export * from "./demoSite";
 export * from "./followup";
+export * from "./getPipelineParams";
+export * from "./getPipelineSource";
+export * from "./getStatsParams";
+export * from "./getStatsSource";
 export * from "./healthStatus";
 export * from "./lead";
 export * from "./leadDetail";
 export * from "./listLeadsParams";
+export * from "./listLeadsSource";
+export * from "./listScansParams";
 export * from "./message";
 export * from "./pipelineColumn";
 export * from "./runFollowupsResult";
+export * from "./scan";
+export * from "./scanDetail";
 export * from "./scanRequest";
 export * from "./scanRequestSource";
 export * from "./scanResult";

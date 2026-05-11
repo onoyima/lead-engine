@@ -19,6 +19,7 @@ export interface Lead {
   country?: string | null;
   latitude?: number | null;
   longitude?: number | null;
+  mapUrl?: string | null;
   score: number;
   stage: string;
   status: string;

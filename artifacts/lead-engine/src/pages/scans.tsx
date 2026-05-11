@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { AppLayout } from "@/components/layout/app-layout";
-import { useListScans, useGetScan } from "@workspace/api-client-react";
+import { useListScans, useGetScan, getGetScanQueryKey, useClearScans, getListLeadsQueryKey, getGetStatsQueryKey, getGetPipelineQueryKey } from "@workspace/api-client-react";
 import { format } from "date-fns";
 import {
   Table,
@@ -15,7 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useDemoMode } from "@/hooks/use-demo-mode";
-import { Eye, Search, History, Calendar, MapPin, Tag, Copy, Check, Phone, Map } from "lucide-react";
+import { Eye, Search, History, Calendar, MapPin, Tag, Copy, Check, Phone, Map, Trash2 } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -23,6 +23,18 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
+import { useQueryClient } from "@tanstack/react-query";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 export default function Scans() {
   const { showDemo } = useDemoMode();
@@ -32,8 +44,26 @@ export default function Scans() {
 
   const { data: scanDetail, isLoading: isLoadingDetail } = useGetScan(
     selectedScanId as number,
-    { query: { enabled: !!selectedScanId } }
+    { query: { enabled: !!selectedScanId, queryKey: getGetScanQueryKey(selectedScanId as number) } }
   );
+
+  const clearData = useClearScans();
+  const queryClient = useQueryClient();
+
+  const handleClear = () => {
+    clearData.mutate(undefined, {
+      onSuccess: () => {
+        toast({ title: "History cleared", description: "All scan data and leads have been deleted." });
+        queryClient.invalidateQueries({ queryKey: [["listScans"]] });
+        queryClient.invalidateQueries({ queryKey: getListLeadsQueryKey() });
+        queryClient.invalidateQueries({ queryKey: getGetStatsQueryKey() });
+        queryClient.invalidateQueries({ queryKey: getGetPipelineQueryKey() });
+      },
+      onError: () => {
+        toast({ title: "Error", description: "Failed to clear history", variant: "destructive" });
+      }
+    });
+  };
 
   return (
     <AppLayout title="Scan History">
@@ -45,6 +75,28 @@ export default function Scans() {
               Review and manage your past business discovery scans.
             </p>
           </div>
+          
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button variant="outline" className="text-destructive hover:text-destructive hover:bg-destructive/10 border-destructive/20">
+                <Trash2 className="mr-2 h-4 w-4" /> Clear All History
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent className="border-border/40 bg-card/90 backdrop-blur-xl">
+              <AlertDialogHeader>
+                <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  This action cannot be undone. This will permanently delete all scan history, leads, and associated messages.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction onClick={handleClear} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+                  Delete Everything
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </div>
 
         <Card className="border-border/40 bg-card/50 backdrop-blur-sm">

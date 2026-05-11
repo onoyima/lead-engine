@@ -5,6 +5,7 @@
  * Local Business Lead Engine + Outreach CRM API
  * OpenAPI spec version: 0.1.0
  */
+import type { ListLeadsSource } from "./listLeadsSource";
 
 export type ListLeadsParams = {
   city?: string;
@@ -13,4 +14,6 @@ export type ListLeadsParams = {
   minScore?: number;
   search?: string;
   noWebsite?: boolean;
+  source?: ListLeadsSource;
+  excludeDemo?: boolean;
 };

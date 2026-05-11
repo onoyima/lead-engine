@@ -432,7 +432,7 @@ export default function Scan() {
                   id="count"
                   type="number"
                   min={1}
-                  max={60}
+                  max={200}
                   value={count}
                   onChange={(e) => setCount(Number(e.target.value))}
                 />

@@ -89,8 +89,6 @@ export const ListLeadsQueryParams = zod.object({
   noWebsite: zod.coerce.boolean().optional(),
   source: zod.enum(["google_api", "google_scraper", "osm", "demo"]).optional(),
   excludeDemo: zod.coerce.boolean().optional(),
-  sortBy: zod.enum(["name", "score", "rating", "website", "createdAt"]).optional(),
-  order: zod.enum(["asc", "desc"]).optional(),
 });
 
 export const ListLeadsResponseItem = zod.object({
@@ -106,6 +104,7 @@ export const ListLeadsResponseItem = zod.object({
   country: zod.string().nullish(),
   latitude: zod.number().nullish(),
   longitude: zod.number().nullish(),
+  mapUrl: zod.string().nullish(),
   score: zod.number(),
   stage: zod.string(),
   status: zod.string(),
@@ -215,6 +214,7 @@ export const UpdateLeadResponse = zod.object({
   country: zod.string().nullish(),
   latitude: zod.number().nullish(),
   longitude: zod.number().nullish(),
+  mapUrl: zod.string().nullish(),
   score: zod.number(),
   stage: zod.string(),
   status: zod.string(),
@@ -307,6 +307,7 @@ export const GetPipelineResponseItem = zod.object({
       country: zod.string().nullish(),
       latitude: zod.number().nullish(),
       longitude: zod.number().nullish(),
+      mapUrl: zod.string().nullish(),
       score: zod.number(),
       stage: zod.string(),
       status: zod.string(),
@@ -328,7 +329,7 @@ export const ScanCityBody = zod.object({
   country: zod.string().nullish(),
   category: zod.string().nullish(),
   count: zod.number().nullish(),
-  source: zod.enum(["google_api", "google_scraper", "bing_scraper", "osm", "demo"]).nullish(),
+  source: zod.enum(["google_api", "google_scraper", "osm", "demo"]).nullish(),
 });
 
 export const ScanCityResponse = zod.object({
@@ -349,6 +350,7 @@ export const ScanCityResponse = zod.object({
       country: zod.string().nullish(),
       latitude: zod.number().nullish(),
       longitude: zod.number().nullish(),
+      mapUrl: zod.string().nullish(),
       score: zod.number(),
       stage: zod.string(),
       status: zod.string(),
@@ -361,6 +363,81 @@ export const ScanCityResponse = zod.object({
   ),
   source: zod.string(),
 });
+
+/**
+ * @summary Get scan history
+ */
+export const ListScansQueryParams = zod.object({
+  excludeDemo: zod.coerce.boolean().optional(),
+});
+
+export const ListScansResponseItem = zod.object({
+  id: zod.number(),
+  city: zod.string(),
+  country: zod.string().nullish(),
+  category: zod.string().nullish(),
+  source: zod.string(),
+  foundCount: zod.number(),
+  savedCount: zod.number(),
+  createdAt: zod.coerce.date(),
+});
+export const ListScansResponse = zod.array(ListScansResponseItem);
+
+/**
+ * @summary Delete all scan history and associated leads
+ */
+export const ClearScansResponse = zod.object({
+  success: zod.boolean().optional(),
+  message: zod.string().optional(),
+});
+
+/**
+ * @summary Get scan details and results
+ */
+export const GetScanParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetScanResponse = zod
+  .object({
+    id: zod.number(),
+    city: zod.string(),
+    country: zod.string().nullish(),
+    category: zod.string().nullish(),
+    source: zod.string(),
+    foundCount: zod.number(),
+    savedCount: zod.number(),
+    createdAt: zod.coerce.date(),
+  })
+  .and(
+    zod.object({
+      leads: zod.array(
+        zod.object({
+          id: zod.number(),
+          name: zod.string(),
+          category: zod.string().nullish(),
+          address: zod.string().nullish(),
+          phone: zod.string().nullish(),
+          rating: zod.number().nullish(),
+          reviews: zod.number().nullish(),
+          website: zod.string().nullish(),
+          city: zod.string().nullish(),
+          country: zod.string().nullish(),
+          latitude: zod.number().nullish(),
+          longitude: zod.number().nullish(),
+          mapUrl: zod.string().nullish(),
+          score: zod.number(),
+          stage: zod.string(),
+          status: zod.string(),
+          notes: zod.string().nullish(),
+          contacted: zod.boolean(),
+          lastContactedAt: zod.coerce.date().nullish(),
+          createdAt: zod.coerce.date(),
+          updatedAt: zod.coerce.date(),
+        }),
+      ),
+    }),
+  );
 
 /**
  * @summary Process all due follow-ups (sends messages, marks sent)

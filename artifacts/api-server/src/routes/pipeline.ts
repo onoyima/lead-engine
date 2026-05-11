@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { db, leadsTable } from "@workspace/db";
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, sql, and } from "drizzle-orm";
 import { serializeLead } from "../lib/serializers";
 
 const STAGES: Array<{ stage: string; label: string }> = [

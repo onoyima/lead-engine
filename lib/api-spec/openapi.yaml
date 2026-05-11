@@ -292,6 +292,20 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/Scan"
+    delete:
+      operationId: clearScans
+      tags: [scan]
+      summary: Delete all scan history and associated leads
+      responses:
+        "200":
+          description: Data cleared
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  message: { type: string }
 
   /scans/{id}:
     get:

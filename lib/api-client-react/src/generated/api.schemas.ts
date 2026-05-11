@@ -116,21 +116,6 @@ export interface DashboardStats {
   upcomingFollowups: Followup[];
 }
 
-export interface Scan {
-  id: number;
-  city: string;
-  country?: string | null;
-  category?: string | null;
-  source: string;
-  foundCount: number;
-  savedCount: number;
-  createdAt: string;
-}
-
-export type ScanDetail = Scan & {
-  leads: Lead[];
-};
-
 export type ScanRequestSource =
   | (typeof ScanRequestSource)[keyof typeof ScanRequestSource]
   | null;
@@ -138,7 +123,6 @@ export type ScanRequestSource =
 export const ScanRequestSource = {
   google_api: "google_api",
   google_scraper: "google_scraper",
-  bing_scraper: "bing_scraper",
   osm: "osm",
   demo: "demo",
 } as const;
@@ -158,6 +142,21 @@ export interface ScanResult {
   leads: Lead[];
   source: string;
 }
+
+export interface Scan {
+  id: number;
+  city: string;
+  country?: string | null;
+  category?: string | null;
+  source: string;
+  foundCount: number;
+  savedCount: number;
+  createdAt: string;
+}
+
+export type ScanDetail = Scan & {
+  leads: Lead[];
+};
 
 export interface RunFollowupsResult {
   processed: number;
@@ -180,29 +179,62 @@ export interface DemoSite {
   outreachMessage: string;
 }
 
-export interface ListLeadsParams {
+export type GetStatsParams = {
+  source?: GetStatsSource;
+  excludeDemo?: boolean;
+};
+
+export type GetStatsSource =
+  (typeof GetStatsSource)[keyof typeof GetStatsSource];
+
+export const GetStatsSource = {
+  google_api: "google_api",
+  google_scraper: "google_scraper",
+  osm: "osm",
+  demo: "demo",
+} as const;
+
+export type ListLeadsParams = {
   city?: string;
   stage?: string;
   minRating?: number;
   minScore?: number;
   search?: string;
   noWebsite?: boolean;
-  source?: "google_api" | "google_scraper" | "bing_scraper" | "osm" | "demo";
+  source?: ListLeadsSource;
   excludeDemo?: boolean;
-  sortBy?: "name" | "score" | "rating" | "website" | "createdAt";
-  order?: "asc" | "desc";
 };
+
+export type ListLeadsSource =
+  (typeof ListLeadsSource)[keyof typeof ListLeadsSource];
+
+export const ListLeadsSource = {
+  google_api: "google_api",
+  google_scraper: "google_scraper",
+  osm: "osm",
+  demo: "demo",
+} as const;
+
+export type GetPipelineParams = {
+  source?: GetPipelineSource;
+  excludeDemo?: boolean;
+};
+
+export type GetPipelineSource =
+  (typeof GetPipelineSource)[keyof typeof GetPipelineSource];
+
+export const GetPipelineSource = {
+  google_api: "google_api",
+  google_scraper: "google_scraper",
+  osm: "osm",
+  demo: "demo",
+} as const;
 
 export type ListScansParams = {
   excludeDemo?: boolean;
 };
 
-export type GetStatsParams = {
-  source?: string;
-  excludeDemo?: boolean;
-};
-
-export type GetPipelineParams = {
-  source?: string;
-  excludeDemo?: boolean;
+export type ClearScans200 = {
+  success?: boolean;
+  message?: string;
 };

@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { db, scansTable, leadsTable } from "@workspace/db";
+import { db, scansTable, leadsTable, messagesTable, followupsTable } from "@workspace/db";
 import { eq, desc, and, ne } from "drizzle-orm";
 import { serializeLead } from "../lib/serializers";
 
@@ -41,10 +41,26 @@ router.get("/scans/:id", async (req, res) => {
     .where(eq(leadsTable.scanId, id))
     .orderBy(desc(leadsTable.score));
 
-  res.json({
+  return res.json({
     ...scan,
     leads: leads.map(serializeLead),
-  });
+  }) as any;
+});
+
+// Clear all history
+router.delete("/scans", async (req, res) => {
+  try {
+    // Delete in order to satisfy potential constraints if they existed, 
+    // though here we are just clearing everything.
+    await db.delete(messagesTable);
+    await db.delete(followupsTable);
+    await db.delete(leadsTable);
+    await db.delete(scansTable);
+    
+    res.json({ success: true, message: "All data cleared successfully." });
+  } catch (err) {
+    res.status(500).json({ error: "Failed to clear data" });
+  }
 });
 
 export default router;

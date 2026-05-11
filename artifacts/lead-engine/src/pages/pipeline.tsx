@@ -26,7 +26,7 @@ const STAGES = ["new", "contacted", "replied", "interested", "closed", "lost"];
 
 export default function Pipeline() {
   const { showDemo } = useDemoMode();
-  const { data: pipeline, isLoading } = useGetPipeline({ excludeDemo: !showDemo });
+  const { data: pipeline, isLoading } = useGetPipeline();
   const updateLead = useUpdateLead();
   const qc = useQueryClient();
   const { toast } = useToast();
